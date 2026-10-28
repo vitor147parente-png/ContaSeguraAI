@@ -1,0 +1,34 @@
+ContaSegura AI - Frontend demonstrativo
+========================================
+
+Arquivos:
+- 01-inicio.html
+- 02-notificacao.html
+- 03-controle-seguranca.html
+- 04-detalhes-evento.html
+- 05-confirmacao-acesso.html
+- 06-acesso-reconhecido.html
+- 07-bloqueio-preventivo.html
+- 08-registro-contestacao.html
+- 09-o-que-fazer.html
+- 10-registrar-ocorrencia.html
+- 11-motivo-ocorrencia.html
+- 12-evidencias.html
+- 13-revisar-informacoes.html
+- 14-ocorrencia-registrada.html
+- 15-boletim-ocorrencia.html
+- css/style.css
+
+Como abrir:
+1. Extraia a pasta do ZIP.
+2. Abra a pasta no Visual Studio Code.
+3. Instale a extensão Live Server.
+4. Abra 01-inicio.html e clique em "Go Live".
+
+Observações:
+- Protótipo acadêmico; não é um aplicativo oficial do Bradesco.
+- Dados e protocolo são fictícios.
+- Os formulários e etapas ainda não estão conectados à API nem ao PostgreSQL.
+
+
+senha PostgreSQL: 1234

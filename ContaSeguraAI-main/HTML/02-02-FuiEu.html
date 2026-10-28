@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContaSegura AI - Acesso Confirmado</title>
+    <link rel="stylesheet" href="/ContaSeguraAI-main/css/style.css">
+</head>
+<body>
+
+    <div class="phone-page">
+        <!-- Barra de Status do Celular -->
+        <div class="statusbar">
+            <span>4G</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <!-- Topbar Padrão do App -->
+        <div class="topbar">
+            <div class="brand">
+                Segurança
+                <small>Proteção de Conta CCS</small>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal da Tela -->
+        <div class="content" style="text-align: center; padding-top: 40px;">
+            
+            <!-- Ícone de Sucesso Verde -->
+            <div class="check">✓</div>
+            
+            <h1>Confirmação Registrada!</h1>
+            <p class="subtitle">Obrigado por confirmar a verificação de segurança.</p>
+
+            <!-- Card Informativo -->
+            <div class="card green" style="text-align: left; margin: 25px 0;">
+                <div class="card-title" style="color: var(--green);">Status: Aprovado com Sucesso</div>
+                <p style="color: #2b5446;">
+                    A abertura de conta foi reconhecida e autorizada. O registro de verificação no sistema 2FA foi atualizado.
+                </p>
+            </div>
+
+            <p style="font-size: 11px; color: var(--muted); margin-top: 30px;">
+                Você será redirecionado para a tela inicial em <strong><span id="contador">3</span> segundos</strong>...
+            </p>
+
+            <!-- Botão opcional para voltar manualmente antes dos 3 segundos -->
+            <button class="btn green" onclick="voltarParaInicio()" style="margin-top: 20px;">
+                Voltar Agora
+            </button>
+
+            <!-- Nota de Rodapé -->
+            <div class="footer-note" style="margin-top: 40px;">
+                Protótipo acadêmico ContaSegura AI · Dados fictícios · Não é um serviço oficial do Bradesco
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let segundos = 3;
+
+        function voltarParaInicio() {
+            window.location.href = '/ContaSeguraAI-main/HTML/01-inicio.html';
+        }
+
+        // Contador regressivo para voltar automaticamente
+        const intervalo = setInterval(() => {
+            segundos--;
+            document.getElementById('contador').innerText = segundos;
+            
+            if (segundos <= 0) {
+                clearInterval(intervalo);
+                voltarParaInicio();
+            }
+        }, 1000);
+    </script>
+
+</body>
+</html>

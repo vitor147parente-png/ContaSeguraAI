@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContaSegura AI - Início</title>
+    <link rel="stylesheet" href="/ContaSeguraAI-main/css/style.css">
+    <style>
+        /* Ajustes finos de UI para a Tela Inicial */
+        .header-user {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--pink);
+            color: var(--red);
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .balance-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fff8fa 100%);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(198, 0, 61, 0.05);
+            margin-bottom: 22px;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--bg);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            color: var(--ink);
+            transition: all 0.2s;
+        }
+        .action-item span {
+            font-size: 11px;
+            color: var(--ink);
+            font-weight: 500;
+        }
+        .security-banner {
+            background: #fff4f7;
+            border: 1px dashed #f7d6e1;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-page">
+        <!-- Barra de Status -->
+        <div class="statusbar">
+            <span>4G</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <!-- Topbar do Banco -->
+        <div class="topbar">
+            <span class="back">‹</span>
+            <div class="brand">
+                bradesco
+                <small>Conta Corrente</small>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="content">
+            
+            <!-- Cabeçalho do Usuário -->
+            <div class="header-user">
+                <div>
+                    <span style="font-size: 12px; color: var(--muted); display: block;">Olá,</span>
+                    <h1 style="margin: 0; font-size: 20px; color: var(--ink);">Gabriela Santos</h1>
+                </div>
+                <div class="user-avatar">GS</div>
+            </div>
+
+            <!-- Card de Saldo -->
+            <div class="balance-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span class="label" style="margin: 0;">Saldo disponível</span>
+                    <span style="font-size: 11px; color: var(--red); cursor: pointer; font-weight: bold;">👁️ Ocultar</span>
+                </div>
+                <div style="font-size: 24px; font-weight: bold; color: var(--ink); margin-bottom: 12px;">
+                    R$ 2.450,00
+                </div>
+                <a href="#" style="font-size: 12px; color: var(--red); font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                    Ver extrato completo ›
+                </a>
+            </div>
+
+            <!-- Ações Rápidas (Grid Organizado) -->
+            <div class="quick-actions">
+                <div class="action-item">
+                    <div class="action-icon">❖</div>
+                    <span>Pix</span>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">⇆</div>
+                    <span>Transferir</span>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">📄</div>
+                    <span>Pagar</span>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">💳</div>
+                    <span>Cartões</span>
+                </div>
+            </div>
+
+            <!-- Card de Proteção de Segurança / CCS -->
+            <div class="security-banner">
+                <div class="row">
+                    <div class="symbol">🛡️</div>
+                    <div>
+                        <div class="card-title" style="color: var(--red);">Proteção CCS Ativa</div>
+                        <p style="margin-bottom: 10px;">Monitoramos aberturas de conta vinculadas ao seu CPF em tempo real via Banco Central.</p>
+                    </div>
+                </div>
+                <button class="btn soft" style="margin-top: 5px; padding: 10px; font-size: 11px;">
+                    Status da Proteção: Ativo 🔒
+                </button>
+            </div>
+
+            <!-- Rodapé Acadêmico -->
+            <div class="footer-note">
+                Protótipo acadêmico ContaSegura AI · Dados fictícios · Não é um serviço oficial do Bradesco
+            </div>
+
+        </div>
+
+        <!-- Menu Inferior (Bottom Nav) -->
+        <div class="bottom-nav">
+            <a href="#" class="active">
+                <span>🏠</span>
+                Início
+            </a>
+            <a href="#">
+                <span>📄</span>
+                Extrato
+            </a>
+            <a href="#">
+                <span>❖</span>
+                Pix
+            </a>
+            <a href="#">
+                <span>💳</span>
+                Cartões
+            </a>
+            <a href="#">
+                <span>☰</span>
+                Menu
+            </a>
+        </div>
+    </div>
+
+    <!-- Estrutura do Modal/Pop-up para o Polling -->
+    <div id="modalAlerta" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:9999; justify-content:center; align-items:center;">
+        <div style="background:#ffffff; padding:24px; border-radius:16px; width:85%; max-width:320px; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); font-family: sans-serif;">
+            <div style="font-size: 38px; margin-bottom: 8px;">⚠️</div>
+            <h3 style="color:#d9534f; margin: 0 0 12px 0; font-size: 18px;">Alerta de Segurança CCS</h3>
+            <p id="textoAlerta" style="font-size:14px; color:#444; line-height: 1.4; margin-bottom:20px;">
+                Identificamos uma nova abertura de conta vinculada ao seu CPF.
+            </p>
+            <div style="display:flex; justify-content:space-between; gap:10px;">
+                <button onclick="responderAlerta('NAO')" style="flex:1; padding:12px; background:#d9534f; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:13px;">Não Fui Eu</button>
+                <button onclick="responderAlerta('SIM')" style="flex:1; padding:12px; background:#28a745; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:13px;">Fui Eu</button>
+            </div>
+        </div>
+    </div>
+
+ 
+    <script src="/ContaSeguraAI-main/js/script.js"></script>
+
+</body>
+</html>
