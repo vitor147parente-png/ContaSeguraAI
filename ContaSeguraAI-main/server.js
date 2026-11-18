@@ -96,6 +96,75 @@ app.post('/api/responder-alerta', async (req, res) => {
 });
 
 
+// Rota para criar as duas tabelas automaticamente no banco do Render
+app.get('/api/criar-tabelas', async (req, res) => {
+    try {
+        // 1. Cria a tabela ccs_externo
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS ccs_externo (
+                id SERIAL PRIMARY KEY,
+                cpf_cnpj_cliente VARCHAR(20) NOT NULL,
+                nome_cliente VARCHAR(150),
+                cnpj_instituicao VARCHAR(20),
+                nome_instituicao VARCHAR(150),
+                data_inicio TIMESTAMP DEFAULT NOW(),
+                data_fim TIMESTAMP,
+                qualificacao VARCHAR(50)
+            );
+        `);
+
+        // 2. Cria a tabela controle_verificacao_2fa
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS controle_verificacao_2fa (
+                id_controle SERIAL PRIMARY KEY,
+                id_ccs_externo INT REFERENCES ccs_externo(id),
+                cpf_cnpj_cliente VARCHAR(20) NOT NULL,
+                nome_instituicao VARCHAR(150),
+                status_verificacao VARCHAR(50) DEFAULT 'PENDENTE_CONFIRMACAO_2FA',
+                data_criacao TIMESTAMP DEFAULT NOW()
+            );
+        `);
+
+        res.json({ 
+            sucesso: true, 
+            mensagem: "Tabelas 'ccs_externo' e 'controle_verificacao_2fa' criadas com sucesso no Render!" 
+        });
+    } catch (err) {
+        console.error("Erro ao criar tabelas:", err);
+        res.status(500).json({ erro: err.message });
+    }
+});
+
+// --- ROTA DE TESTE AJUSTADA PARA A TABELA CCS_EXTERNO ---
+app.get('/api/testar-alerta/:cpf', async (req, res) => {
+    const cpf = req.params.cpf;
+    const nomeCliente = "Cliente teste Render";
+    const cnpjInstituicao = "00000000000191";
+    const nomeInstituicao = "Banco Itau S.A.";
+    const qualificacao = "TITULAR";
+
+    try {
+        // Insere o registro simulado na tabela ccs_externo com todos os campos exigidos
+        let resCcs = await pool.query(
+            `INSERT INTO ccs_externo 
+             (cpf_cnpj_cliente, nome_cliente, cnpj_instituicao, nome_instituicao, data_inicio, qualificacao) 
+             VALUES ($1, $2, $3, $4, NOW(), $5) 
+             RETURNING id_ccs_externo`,
+            [cpf, nomeCliente, cnpjInstituicao, nomeInstituicao, qualificacao]
+        );
+
+        res.json({
+            sucesso: true,
+            mensagem: `Registro injetado com sucesso para o CPF ${cpf}!`,
+            id_ccs_externo: resCcs.rows[0].id_ccs_externo
+        });
+    } catch (err) {
+        console.error("Erro no teste:", err);
+        res.status(500).json({ erro: err.message });
+    }
+});
+
+
 
 const PORT = process.env.PORT || 3000;
 
