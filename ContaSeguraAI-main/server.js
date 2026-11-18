@@ -49,7 +49,7 @@ app.get('/api/verificar-notificacoes', async (req, res) => {
             await pool.query(
                 `INSERT INTO controle_verificacao_2fa (id_ccs_externo, cpf_cnpj_cliente, nome_instituicao, status_verificacao) 
                  VALUES ($1, $2, $3, 'PENDENTE_CONFIRMACAO_2FA')`,
-                [conta.id, limparCpf(conta.cpf_cnpj_cliente), conta.nome_instituicao]
+                [conta.id_ccs_externo, limparCpf(conta.cpf_cnpj_cliente), conta.nome_instituicao]
             );
         }
 
