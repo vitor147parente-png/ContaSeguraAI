@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+:root{--red:#cc0033;--dark:#b5002d;--soft:#fde8ee;--text:#24232b;--muted:#686873;--line:#e2e2e7}
+*{box-sizing:border-box}body{margin:0;padding:28px 14px;background:#f1f1f3;color:var(--text);font-family:Roboto,Arial,sans-serif}
+.phone{width:100%;max-width:430px;min-height:850px;margin:auto;overflow:hidden;background:#fff;border:1px solid #dedee3;border-radius:24px;box-shadow:0 10px 35px #14141e14}
+.topbar{min-height:76px;padding:20px 18px;display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px;background:var(--red);color:white}
+.topbar h1{margin:0;text-align:center;font-size:17px}.back{color:white;text-decoration:none;font-size:35px;line-height:25px;font-weight:300}
+.content{padding:28px 22px 26px}h2{margin:12px 0;text-align:center;font-size:22px;line-height:1.25}.intro{margin:12px 0 22px;color:var(--muted);text-align:center;font-size:15px;line-height:1.5}
+.hero-icon,.heart-icon{width:92px;height:92px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--red);font-size:58px}
+.button{min-height:52px;width:100%;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+.primary{border:1px solid var(--red);background:var(--red);color:white}.primary:hover{background:var(--dark)}.secondary{margin-top:12px;border:1px solid var(--red);background:white;color:var(--red)}
+.status-message{min-height:20px;margin:10px 0 16px;color:var(--muted);text-align:center;font-size:12px;line-height:1.4}
+.separator{display:flex;align-items:center;gap:12px;margin:20px 0;color:#92929b}.separator:before,.separator:after{content:"";height:1px;flex:1;background:var(--line)}
+.section-title{margin:22px 0 12px;font-size:16px}.info-card{display:flex;align-items:center;gap:12px;margin:10px 0;padding:14px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#fafafd,#f4f4f7);color:inherit;text-decoration:none}
+.small-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--red);font-size:24px}
+.card-copy{flex:1;min-width:0}.card-copy strong{display:block;font-size:14px;line-height:1.35}.card-copy small{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.4}.chevron{color:#777783;font-size:26px}
+footer{padding:8px 12px 18px;color:#9696a0;text-align:center;font-size:11px}.map-preview{height:190px;position:relative;overflow:hidden;margin:-28px -22px 22px;background-color:#f0f1f2;background-image:linear-gradient(35deg,transparent 47%,#fff 48%,#fff 52%,transparent 53%),linear-gradient(120deg,transparent 42%,#fff 43%,#fff 47%,transparent 48%);background-size:95px 80px,120px 100px}
+.map-marker{position:absolute;left:50%;top:50%;width:48px;height:48px;display:grid;place-items:center;border-radius:50% 50% 50% 0;background:var(--red);color:white;font-size:20px;transform:translate(-50%,-50%) rotate(-45deg)}
+.eyebrow{color:var(--red);font-size:11px;font-weight:700;letter-spacing:.8px}.left-title{text-align:left;margin:8px 0 10px}.distance-pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#f0f0f3;color:#555560;font-size:12px}
+.detail-row{display:flex;gap:14px;align-items:flex-start;margin:22px 0}.detail-icon{width:30px;color:var(--red);font-size:25px;text-align:center}.detail-row strong{font-size:15px}.detail-row p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.notice,.emergency-box{margin:20px 0;padding:15px;border:1px solid #f2b8c7;border-radius:13px;background:var(--soft);font-size:13px;line-height:1.45}.notice strong,.emergency-box strong{color:var(--dark)}.notice p,.emergency-box p{margin:5px 0 0}
+.support-message{padding:14px;border-radius:12px;background:#f8f8fa;color:#555560;text-align:center;font-size:14px;line-height:1.45}.text-link{display:block;margin:18px 0 0;color:var(--red);text-align:center;font-size:14px;text-decoration:none}.left-intro{text-align:left;margin-top:8px}.phone-number{display:block;margin-top:5px;color:var(--red);font-weight:700;font-size:17px}
+@media(max-width:480px){body{padding:0;background:white}.phone{min-height:100vh;border:0;border-radius:0;box-shadow:none}}
