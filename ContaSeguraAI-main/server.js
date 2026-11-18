@@ -38,9 +38,10 @@ app.get('/api/verificar-notificacoes', async (req, res) => {
     }
 
     try {
+        // CORRIGIDO: Usando id_ccs_externo em vez de id
         const queryNovos = `
             SELECT * FROM ccs_externo 
-            WHERE id NOT IN (SELECT id_ccs_externo FROM controle_verificacao_2fa)
+            WHERE id_ccs_externo NOT IN (SELECT id_ccs_externo FROM controle_verificacao_2fa)
             ORDER BY data_inicio ASC;
         `;
         const novosRegistros = await pool.query(queryNovos);
