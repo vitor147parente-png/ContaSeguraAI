@@ -96,13 +96,17 @@ app.post('/api/responder-alerta', async (req, res) => {
 });
 
 
-// Rota para criar as duas tabelas automaticamente no banco do Render
+// Rota para recriar as tabelas do zero no Render (com DROP prévio)
 app.get('/api/criar-tabelas', async (req, res) => {
     try {
-        // 1. Cria a tabela ccs_externo
+        // 1. Deleta as tabelas antigas se existirem (CASCADE remove dependências)
+        await pool.query(`DROP TABLE IF EXISTS controle_verificacao_2fa CASCADE;`);
+        await pool.query(`DROP TABLE IF EXISTS ccs_externo CASCADE;`);
+
+        // 2. Cria a tabela ccs_externo com id_ccs_externo correto
         await pool.query(`
-            CREATE TABLE IF NOT EXISTS ccs_externo (
-                id SERIAL PRIMARY KEY,
+            CREATE TABLE ccs_externo (
+                id_ccs_externo SERIAL PRIMARY KEY,
                 cpf_cnpj_cliente VARCHAR(20) NOT NULL,
                 nome_cliente VARCHAR(150),
                 cnpj_instituicao VARCHAR(20),
@@ -113,11 +117,11 @@ app.get('/api/criar-tabelas', async (req, res) => {
             );
         `);
 
-        // 2. Cria a tabela controle_verificacao_2fa
+        // 3. Cria a tabela controle_verificacao_2fa referenciando id_ccs_externo
         await pool.query(`
-            CREATE TABLE IF NOT EXISTS controle_verificacao_2fa (
+            CREATE TABLE controle_verificacao_2fa (
                 id_controle SERIAL PRIMARY KEY,
-                id_ccs_externo INT REFERENCES ccs_externo(id),
+                id_ccs_externo INT REFERENCES ccs_externo(id_ccs_externo),
                 cpf_cnpj_cliente VARCHAR(20) NOT NULL,
                 nome_instituicao VARCHAR(150),
                 status_verificacao VARCHAR(50) DEFAULT 'PENDENTE_CONFIRMACAO_2FA',
@@ -127,10 +131,10 @@ app.get('/api/criar-tabelas', async (req, res) => {
 
         res.json({ 
             sucesso: true, 
-            mensagem: "Tabelas 'ccs_externo' e 'controle_verificacao_2fa' criadas com sucesso no Render!" 
+            mensagem: "Tabelas limpas (DROP) e recriadas com sucesso no Render!" 
         });
     } catch (err) {
-        console.error("Erro ao criar tabelas:", err);
+        console.error("Erro ao recriar tabelas:", err);
         res.status(500).json({ erro: err.message });
     }
 });
