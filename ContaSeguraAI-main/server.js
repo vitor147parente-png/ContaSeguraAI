@@ -1,27 +1,43 @@
 const express = require('express');
 const { Pool } = require('pg');
 const cors = require('cors');
+const path = require('path');
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-const pool = new Pool({
-    user: 'postgres',
-    host: 'localhost',
-    database: 'postgres',
-    password: '1234',
-    port: 5432,
-});
+// Serve os arquivos estáticos (HTML, CSS, JS) diretamente pelo servidor Node
+app.use(express.static(path.join(__dirname)));
 
-app.get('/', (req, res) => {
-    res.json({ mensagem: "API do Sistema CCS + Controle rodando!" });
-});
+const pool = new Pool(
+    process.env.DATABASE_URL
+        ? {
+              connectionString: process.env.DATABASE_URL,
+              ssl: { rejectUnauthorized: false } // Usado apenas na nuvem (Render)
+          }
+        : {
+              user: 'postgres',
+              host: 'localhost',
+              database: 'postgres',
+              password: '1234', // Substitua pela sua senha local se for diferente
+              port: 5432,
+          }
+);
 
-// Rota de Polling: A cada ciclo, a API verifica o CCS e alimenta a base de controle
+function limparCpf(cpf) {
+    return cpf ? cpf.replace(/\D/g, '') : '';
+}
+
+// Rota de Polling filtrada pelo CPF
 app.get('/api/verificar-notificacoes', async (req, res) => {
+    const cpfLimpo = limparCpf(req.query.cpf);
+
+    if (!cpfLimpo) {
+        return res.status(400).json({ temAlerta: false, erro: "CPF não informado" });
+    }
+
     try {
-        // 1. Busca novos registros no CCS externo que AINDA NÃO estão na base de controle
         const queryNovos = `
             SELECT * FROM ccs_externo 
             WHERE id NOT IN (SELECT id_ccs_externo FROM controle_verificacao_2fa)
@@ -29,23 +45,22 @@ app.get('/api/verificar-notificacoes', async (req, res) => {
         `;
         const novosRegistros = await pool.query(queryNovos);
 
-        // 2. Se encontrou dados novos no CCS, insere automaticamente na nossa base de controle
         for (let conta of novosRegistros.rows) {
             await pool.query(
                 `INSERT INTO controle_verificacao_2fa (id_ccs_externo, cpf_cnpj_cliente, nome_instituicao, status_verificacao) 
                  VALUES ($1, $2, $3, 'PENDENTE_CONFIRMACAO_2FA')`,
-                [conta.id, conta.cpf_cnpj_cliente, conta.nome_instituicao]
+                [conta.id, limparCpf(conta.cpf_cnpj_cliente), conta.nome_instituicao]
             );
         }
 
-        // 3. Agora busca na base de controle se há algum alerta pendente para exibir no app
         const queryPendente = `
             SELECT * FROM controle_verificacao_2fa 
             WHERE status_verificacao = 'PENDENTE_CONFIRMACAO_2FA' 
+            AND REGEXP_REPLACE(cpf_cnpj_cliente, '[^0-9]', '', 'g') = $1
             ORDER BY data_criacao DESC 
             LIMIT 1;
         `;
-        const pendente = await pool.query(queryPendente);
+        const pendente = await pool.query(queryPendente, [cpfLimpo]);
 
         if (pendente.rows.length > 0) {
             return res.json({
@@ -61,9 +76,9 @@ app.get('/api/verificar-notificacoes', async (req, res) => {
     }
 });
 
-// Rota para o usuário responder no App (Aprovar ou Bloquear)
+// Rota para o usuário responder no App
 app.post('/api/responder-alerta', async (req, res) => {
-    const { id_controle, resposta } = req.body; // resposta: 'SIM' ou 'NAO'
+    const { id_controle, resposta } = req.body;
     
     try {
         const novoStatus = resposta === 'SIM' ? 'APROVADO' : 'BLOQUEADO_FRAUDE';
@@ -80,7 +95,15 @@ app.post('/api/responder-alerta', async (req, res) => {
     }
 });
 
-const PORT = 3000;
+
+
+const PORT = process.env.PORT || 3000;
+
+// Redireciona a raiz para a página inicial de login/identificação
+app.get('/', (req, res) => {
+    // Altere 'index.html' para o nome exato do seu arquivo de login se for diferente
+    res.sendFile(path.join(__dirname, '/HTML/index.html')); 
+});
 app.listen(PORT, () => {
     console.log(`Servidor rodando na porta ${PORT}`);
 });

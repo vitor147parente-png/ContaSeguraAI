@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContaSegura AI - Identificação</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="phone-page">
+       
+
+        <!-- Topbar Padronizada -->
+        <div class="topbar">
+            <span class="brand">ContaSegura AI <small>Proteção Bancária 2FA</small></span>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="content" style="display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 67px);">
+            <div class="login-card">
+                <h2>Identificação</h2>
+                <div class="login-subtitle">Informe seus dados para iniciar o monitoramento de segurança.</div>
+                
+                <div class="login-group">
+                    <label>Nome Completo:</label>
+                    <input type="text" id="inputNome" placeholder="Ex: Guilherme Sales">
+                </div>
+                
+                <div class="login-group">
+                    <label>CPF:</label>
+                    <input type="text" id="inputCpf" placeholder="000.000.000-00">
+                </div>
+                
+                <button class="btn" onclick="salvarEProsseguir()">Iniciar Monitoramento</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function salvarEProsseguir() {
+            const nome = document.getElementById('inputNome').value.trim();
+            const cpf = document.getElementById('inputCpf').value.trim();
+
+            if (!nome || !cpf) {
+                alert("Por favor, preencha o nome e o CPF!");
+                return;
+            }
+
+            // Salva no localStorage para a página 01-inicio.html ler
+            localStorage.setItem('usuario_nome', nome);
+            localStorage.setItem('usuario_cpf', cpf);
+
+            // Redireciona para a página principal do projeto
+            window.location.href = '/HTML/01-inicio.html';
+        }
+    </script>
+</body>
+</html>

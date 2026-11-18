@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ContaSegura AI - Início</title>
-    <link rel="stylesheet" href="/ContaSeguraAI-main/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
     <style>
         /* Ajustes finos de UI para a Tela Inicial */
         .header-user {
@@ -23,6 +23,7 @@
             place-items: center;
             font-weight: bold;
             font-size: 16px;
+            text-transform: uppercase;
         }
         .balance-card {
             background: linear-gradient(135deg, #ffffff 0%, #fff8fa 100%);
@@ -68,20 +69,50 @@
             padding: 16px;
             margin-bottom: 20px;
         }
+
+        /* Estilo da Notificação Estilo SMS (Banner no Topo) */
+        #sms-banner {
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 390px;
+            background: rgba(30, 30, 35, 0.96);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 14px 16px;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+            transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+            cursor: pointer;
+            border-left: 4px solid var(--red);
+        }
+        #sms-banner.show {
+            top: 16px;
+        }
     </style>
 </head>
 <body>
 
-    <div class="phone-page">
-        <!-- Barra de Status -->
-        <div class="statusbar">
-            <span>4G</span>
-            <span>📶 🔋</span>
+    <!-- Notificação Flutuante Estilo SMS -->
+    <div id="sms-banner" onclick="abrirModalPeloSms()">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <span style="font-weight: bold; font-size: 12px; color: #ff6b95;">💬 MENSAGEM • BANCO CENTRAL (CCS)</span>
+            <span style="font-size: 10px; color: #aaa;">agora</span>
         </div>
+        <div id="sms-mensagem" style="font-size: 13px; line-height: 1.4; color: #f0f0f0;">
+            Nova tentativa de abertura de conta detectada no seu CPF. Toque para verificar.
+        </div>
+    </div>
+
+    <div class="phone-page">
+        
 
         <!-- Topbar do Banco -->
         <div class="topbar">
-            <span class="back">‹</span>
+            <span class="back" onclick="window.location.href='index.html'" style="cursor:pointer;">‹</span>
             <div class="brand">
                 bradesco
                 <small>Conta Corrente</small>
@@ -91,13 +122,14 @@
         <!-- Conteúdo Principal -->
         <div class="content">
             
-            <!-- Cabeçalho do Usuário -->
+            <!-- Cabeçalho do Usuário (Dinâmico) -->
             <div class="header-user">
                 <div>
                     <span style="font-size: 12px; color: var(--muted); display: block;">Olá,</span>
-                    <h1 style="margin: 0; font-size: 20px; color: var(--ink);">Gabriela Santos</h1>
+                    <h1 id="nome-usuario" style="margin: 0; font-size: 20px; color: var(--ink);">Carregando...</h1>
+                    <span id="cpf-usuario-badge" style="font-size: 10px; color: var(--muted);"></span>
                 </div>
-                <div class="user-avatar">GS</div>
+                <div id="avatar-usuario" class="user-avatar">--</div>
             </div>
 
             <!-- Card de Saldo -->
@@ -195,8 +227,36 @@
         </div>
     </div>
 
- 
-    <script src="/ContaSeguraAI-main/js/script.js"></script>
+    <script>
+        // Preenche automaticamente o Nome, as Iniciais no Avatar e o CPF na tela
+        document.addEventListener("DOMContentLoaded", () => {
+            const nomeSalvo = localStorage.getItem('usuario_nome');
+            const cpfSalvo = localStorage.getItem('usuario_cpf');
+
+            if (!nomeSalvo || !cpfSalvo) {
+                window.location.href = 'index.html'; // Volta pro cadastro se não tiver dados
+                return;
+            }
+
+            document.getElementById('nome-usuario').innerText = nomeSalvo;
+            document.getElementById('cpf-usuario-badge').innerText = `CPF monitorado: ${cpfSalvo}`;
+
+            // Pega as iniciais do primeiro e último nome para o avatar (ex: Guilherme Sales -> GS)
+            const partesNome = nomeSalvo.trim().split(' ');
+            const iniciais = partesNome.length > 1 
+                ? partesNome[0][0] + partesNome[partesNome.length - 1][0] 
+                : partesNome[0].substring(0, 2);
+            document.getElementById('avatar-usuario').innerText = iniciais.toUpperCase();
+        });
+
+        // Função chamada ao clicar no banner estilo SMS
+        function abrirModalPeloSms() {
+            document.getElementById('sms-banner').classList.remove('show');
+            document.getElementById('modalAlerta').style.display = 'flex';
+        }
+    </script>
+
+    <script src="/js/script.js"></script>
 
 </body>
 </html>
