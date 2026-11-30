@@ -66,7 +66,7 @@ app.post('/api/validar-cpf', async (req, res) => {
     const digitos = cpf ? String(cpf).replace(/\D/g, '') : '';
     const valido = digitos.length === 11;
 
-    const retornoSpring = await invocarSpringBootSimbolico(cpf);
+    const retornoSpring = await validatCPFSpringBoot(cpf);
 
     const mensagem = valido
         ? 'CPF validado com sucesso.'
