@@ -10,27 +10,7 @@ app.use(cors());
 // Serve os arquivos estáticos (HTML, CSS, JS) diretamente pelo servidor Node
 app.use(express.static(path.join(__dirname)));
 
-async function validarCpfNoRender(cpf) {
-  const baseUrl = process.env.CPF_VALIDATOR_URL;
 
-  if (!baseUrl) {
-    throw new Error("Variavel de ambiente CPF_VALIDATOR_URL nao configurada no Render.");
-  }
-
-  const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/validar-cpf`;
-
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ cpf }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Falha ao validar CPF no servico externo (HTTP ${response.status})`);
-  }
-
-  return response.json();
-}
 
 const pool = new Pool(
     process.env.DATABASE_URL
@@ -54,36 +34,28 @@ function limparCpf(cpf) {
 // Rota dedicada para validar o CPF via serviço Spring Boot no Render
 app.post('/api/validar-cpf', async (req, res) => {
     const { cpf } = req.body;
+    const digitos = cpf ? String(cpf).replace(/\D/g, '') : '';
+    const valido = digitos.length === 11;
 
-    try {
-        const validacao = await validarCpfNoRender(cpf);
+    const mensagem = valido
+        ? 'CPF validado com sucesso.'
+        : 'CPF incorreto. Informe um CPF com exatamente 11 digitos numericos e ajuste o campo para continuar.';
 
-        if (!validacao.valido) {
-            return res.status(400).json({
-                ok: false,
-                codigo: "CPF_INVALIDO",
-                mensagem:
-                    validacao.mensagemUsuario ||
-                    "CPF incorreto. Ajuste o numero para conter 11 digitos numericos e tente novamente.",
-                cpf: validacao.cpf,
-            });
-        }
-
-        return res.json({
-            ok: true,
-            codigo: "CPF_VALIDO",
-            mensagem: validacao.mensagemUsuario || "CPF validado com sucesso.",
-            cpf: validacao.cpf,
-        });
-    } catch (erro) {
-        console.error("Erro na validacao de CPF:", erro);
-        return res.status(502).json({
+    if (!valido) {
+        return res.status(400).json({
             ok: false,
-            codigo: "ERRO_VALIDADOR_CPF",
-            mensagem:
-                "Nao foi possivel validar o CPF agora. Verifique a configuracao do servico no Render e tente novamente.",
+            codigo: 'CPF_INVALIDO',
+            mensagem,
+            cpf: digitos,
         });
     }
+
+    return res.json({
+        ok: true,
+        codigo: 'CPF_VALIDO',
+        mensagem,
+        cpf: digitos,
+    });
 });
 
 // Rota de Polling filtrada pelo CPF
