@@ -29,29 +29,64 @@
                 <div class="login-group">
                     <label>CPF:</label>
                     <input type="text" id="inputCpf" placeholder="000.000.000-00">
+                    <p id="avisoCpf" style="display: none; color: #b91c1c; font-size: 0.875rem; margin-top: 6px; font-weight: 600;"></p>
                 </div>
                 
-                <button class="btn" onclick="salvarEProsseguir()">Iniciar Monitoramento</button>
+                <button class="btn" id="btnIniciar" onclick="salvarEProsseguir()">Iniciar Monitoramento</button>
             </div>
         </div>
     </div>
 
     <script>
-        function salvarEProsseguir() {
-            const nome = document.getElementById('inputNome').value.trim();
-            const cpf = document.getElementById('inputCpf').value.trim();
+        async function salvarEProsseguir() {
+            const inputNome = document.getElementById('inputNome');
+            const inputCpf = document.getElementById('inputCpf');
+            const avisoCpf = document.getElementById('avisoCpf');
+            const btnIniciar = document.getElementById('btnIniciar');
+
+            const nome = inputNome.value.trim();
+            const cpf = inputCpf.value.trim();
+
+            avisoCpf.style.display = 'none';
+            avisoCpf.textContent = '';
 
             if (!nome || !cpf) {
                 alert("Por favor, preencha o nome e o CPF!");
                 return;
             }
 
-            // Salva no localStorage para a página 01-inicio.html ler
-            localStorage.setItem('usuario_nome', nome);
-            localStorage.setItem('usuario_cpf', cpf);
+            btnIniciar.disabled = true;
 
-            // Redireciona para a página principal do projeto
-            window.location.href = '/HTML/01-inicio.html';
+            try {
+                const resposta = await fetch('/api/validar-cpf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cpf })
+                });
+
+                const data = await resposta.json();
+
+                if (!resposta.ok || !data.ok) {
+                    avisoCpf.textContent =
+                        data.mensagem || "CPF incorreto. Ajuste o número para conter 11 dígitos numéricos e tente novamente.";
+                    avisoCpf.style.display = 'block';
+                    inputCpf.focus();
+                    btnIniciar.disabled = false;
+                    return;
+                }
+
+                // Salva no localStorage para a página 01-inicio.html ler
+                localStorage.setItem('usuario_nome', nome);
+                localStorage.setItem('usuario_cpf', data.cpf || cpf);
+
+                // Redireciona para a página principal do projeto
+                window.location.href = '/HTML/01-inicio.html';
+            } catch (erro) {
+                avisoCpf.textContent = "Não foi possível validar o CPF no momento. Tente novamente.";
+                avisoCpf.style.display = 'block';
+                inputCpf.focus();
+                btnIniciar.disabled = false;
+            }
         }
     </script>
 </body>

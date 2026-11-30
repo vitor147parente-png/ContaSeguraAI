@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "mvn -f spring-service/pom.xml -DskipTests package",
+    "start": "java -jar spring-service/target/validador-cpf-1.0.0.jar & node server.js"
   },
   "keywords": [],
   "author": "",

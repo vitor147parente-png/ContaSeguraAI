@@ -10,6 +10,28 @@ app.use(cors());
 // Serve os arquivos estáticos (HTML, CSS, JS) diretamente pelo servidor Node
 app.use(express.static(path.join(__dirname)));
 
+async function validarCpfNoRender(cpf) {
+  const baseUrl = process.env.CPF_VALIDATOR_URL;
+
+  if (!baseUrl) {
+    throw new Error("Variavel de ambiente CPF_VALIDATOR_URL nao configurada no Render.");
+  }
+
+  const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/validar-cpf`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cpf }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Falha ao validar CPF no servico externo (HTTP ${response.status})`);
+  }
+
+  return response.json();
+}
+
 const pool = new Pool(
     process.env.DATABASE_URL
         ? {
@@ -28,6 +50,41 @@ const pool = new Pool(
 function limparCpf(cpf) {
     return cpf ? cpf.replace(/\D/g, '') : '';
 }
+
+// Rota dedicada para validar o CPF via serviço Spring Boot no Render
+app.post('/api/validar-cpf', async (req, res) => {
+    const { cpf } = req.body;
+
+    try {
+        const validacao = await validarCpfNoRender(cpf);
+
+        if (!validacao.valido) {
+            return res.status(400).json({
+                ok: false,
+                codigo: "CPF_INVALIDO",
+                mensagem:
+                    validacao.mensagemUsuario ||
+                    "CPF incorreto. Ajuste o numero para conter 11 digitos numericos e tente novamente.",
+                cpf: validacao.cpf,
+            });
+        }
+
+        return res.json({
+            ok: true,
+            codigo: "CPF_VALIDO",
+            mensagem: validacao.mensagemUsuario || "CPF validado com sucesso.",
+            cpf: validacao.cpf,
+        });
+    } catch (erro) {
+        console.error("Erro na validacao de CPF:", erro);
+        return res.status(502).json({
+            ok: false,
+            codigo: "ERRO_VALIDADOR_CPF",
+            mensagem:
+                "Nao foi possivel validar o CPF agora. Verifique a configuracao do servico no Render e tente novamente.",
+        });
+    }
+});
 
 // Rota de Polling filtrada pelo CPF
 app.get('/api/verificar-notificacoes', async (req, res) => {
@@ -95,7 +152,6 @@ app.post('/api/responder-alerta', async (req, res) => {
         res.status(500).json({ erro: "Erro ao processar resposta" });
     }
 });
-
 
 // Rota para recriar as tabelas do zero no Render (com DROP prévio)
 app.get('/api/criar-tabelas', async (req, res) => {
@@ -168,8 +224,6 @@ app.get('/api/testar-alerta/:cpf', async (req, res) => {
         res.status(500).json({ erro: err.message });
     }
 });
-
-
 
 const PORT = process.env.PORT || 3000;
 
