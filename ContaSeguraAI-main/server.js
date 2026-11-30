@@ -31,11 +31,42 @@ function limparCpf(cpf) {
     return cpf ? cpf.replace(/\D/g, '') : '';
 }
 
+async function validatCPFSpringBoot(cpf) {
+    const springUrl = process.env.SPRING_BOOT_URL || process.env.CPF_VALIDATOR_URL;
+    if (!springUrl) {
+        return null;
+    }
+
+    const endpoint = `${springUrl.replace(/\/+$/, '')}/api/validar-cpf`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+
+    try {
+        const resposta = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cpf }),
+            signal: controller.signal,
+        });
+        clearTimeout(timer);
+
+        if (resposta.ok) {
+            return await resposta.json();
+        }
+    } catch (_) {
+        clearTimeout(timer);
+    }
+
+    return null;
+}
+
 // Rota dedicada para validar o CPF via serviço Spring Boot no Render
 app.post('/api/validar-cpf', async (req, res) => {
     const { cpf } = req.body;
     const digitos = cpf ? String(cpf).replace(/\D/g, '') : '';
     const valido = digitos.length === 11;
+
+    const retornoSpring = await invocarSpringBootSimbolico(cpf);
 
     const mensagem = valido
         ? 'CPF validado com sucesso.'
